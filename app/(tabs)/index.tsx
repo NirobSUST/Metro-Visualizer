@@ -1,98 +1,84 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useMemo, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { greet } from "../../src/greet";
+import { colors } from "../../src/theme";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [name, setName] = useState("Metro");
+  const [count, setCount] = useState(0);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  // Derived data (so you can edit code and instantly see changes)
+  const message = useMemo(() => greet(name, count), [name, count]);
+
+  return (
+    <View style={styles.page}>
+      <Text style={styles.title}>🚇 Metro Visualizer</Text>
+
+      {/* Metro bundles this asset */}
+      <Image source={require("../../assets/icon.png")} style={styles.icon} />
+
+      <View style={styles.card}>
+        <Text style={styles.label}>Live message (from src/greet.ts):</Text>
+        <Text style={styles.message}>{message}</Text>
+      </View>
+
+      <View style={styles.row}>
+        <Pressable style={styles.button} onPress={() => setCount((c) => c + 1)}>
+          <Text style={styles.buttonText}>+ Count</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.button}
+          onPress={() => setName((n) => (n === "Metro" ? "React Native" : "Metro"))}
+        >
+          <Text style={styles.buttonText}>Toggle Name</Text>
+        </Pressable>
+
+        <Pressable style={styles.danger} onPress={() => { setCount(0); setName("Metro"); }}>
+          <Text style={styles.buttonText}>Reset</Text>
+        </Pressable>
+      </View>
+
+      <Text style={styles.how}>
+        ✅ Now open these files and edit them while the app is running:
+        {"\n"}• src/greet.ts (message changes instantly)
+        {"\n"}• src/theme.ts (colors change instantly)
+        {"\n"}• assets/icon.png (image changes on reload)
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  page: { flex: 1, padding: 18, gap: 12 },
+  title: { fontSize: 26, fontWeight: "800", color: colors.text },
+  icon: { width: 70, height: 70, borderRadius: 18 },
+
+  card: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 14,
+    backgroundColor: colors.card,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  label: { opacity: 0.7, marginBottom: 6, color: colors.text },
+  message: { fontSize: 18, fontWeight: "700", color: colors.text },
+
+  row: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
+  button: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  danger: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: colors.danger,
   },
+  buttonText: { color: "white", fontWeight: "700" },
+
+  how: { marginTop: 10, opacity: 0.75, lineHeight: 20, color: colors.text },
 });
